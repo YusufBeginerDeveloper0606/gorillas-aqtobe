@@ -1,0 +1,14 @@
+ПОДКЛЮЧЕНИЕ ОТЗЫВОВ — GORILLAS AQTOBE
+
+В script.js уже указан адрес вашей функции:
+https://neginkfahbfnfxpmoeyc.supabase.co/functions/v1/submit-review
+
+Отправка формы отправляет POST с полями name, rating, message — это соответствует уже протестированной функции submit-review.
+
+ВАЖНО: чтобы сайт мог показывать одобренные отзывы, функция submit-review также должна поддерживать GET-запрос:
+?action=list
+и возвращать JSON вида:
+{ "reviews": [ { "name": "...", "rating": 5, "message": "...", "created_at": "..." } ] }
+Только записи со status = approved.
+
+Пока этот GET-маршрут не добавлен в Edge Function, отправка отзывов будет работать, но список отзывов на сайте не загрузится. Не публикуйте service_role key в script.js или других файлах сайта.
