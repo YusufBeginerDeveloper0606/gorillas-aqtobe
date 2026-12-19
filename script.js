@@ -18,29 +18,51 @@ async function loadReviews() { if (!REVIEWS_API) {
     return;
 } try {
     const r = await fetch(REVIEWS_API + '?action=list');
-    if (!r.ok)
-        throw new Error('Не удалось загрузить отзывы');
+    if (!r.ok) throw new Error('Не удалось загрузить отзывы');
     const data = await r.json();
     if (!data.reviews?.length) {
         reviewList.innerHTML = '<p class="muted">Пока опубликованных отзывов нет. Вы можете оставить первый!</p>';
         return;
     }
-    reviewList.innerHTML = data.reviews.map(x => `<article class="review-item"><div class="review-top"><span class="review-name">${escapeHTML(x.name)}</span><span class="review-stars">${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</span></div><p>${escapeHTML(x.message)}</p><div class="review-date">${new Date(x.created_at).toLocaleDateString('ru-RU')}</div></article>`).join('');
+    reviewList.innerHTML = data.reviews.map(x => `<article class="review-item"><div class="review-top"><span class="review-name">${escapeHTML(x.name)}</span><span class="review-stars">${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</span></div><p>${escapeHTML(x.message)}</p>${x.image_url ? `<a href="${escapeHTML(x.image_url)}" target="_blank" rel="noopener"><img class="review-photo" src="${escapeHTML(x.image_url)}" alt="Фотография к отзыву" loading="lazy"></a>` : ''}<div class="review-date">${new Date(x.created_at).toLocaleDateString('ru-RU')}</div></article>`).join('');
 }
 catch (e) {
     reviewList.innerHTML = '<p class="muted">Не удалось загрузить отзывы. Попробуйте позже.</p>';
 } }
 function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const photoInput = document.getElementById('review-photo');
+const photoPreview = document.getElementById('review-photo-preview');
+let previewUrl = null;
+photoInput?.addEventListener('change', () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    photoPreview.innerHTML = '';
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        photoInput.value = '';
+        statusBox.textContent = 'Выберите JPG, PNG или WEBP размером не более 5 МБ.';
+        return;
+    }
+    previewUrl = URL.createObjectURL(file);
+    photoPreview.innerHTML = `<img src="${previewUrl}" alt="Предпросмотр фотографии">`;
+});
 form.addEventListener('submit', async (e) => { e.preventDefault(); if (!REVIEWS_API) {
     statusBox.textContent = 'Форма подготовлена, но отправка включится после подключения базы данных и почтового сервиса. Инструкция — в SETUP.md.';
     return;
-} const f = new FormData(form); const payload = { name: f.get('name'), rating: Number(f.get('rating')), message: f.get('message') }; const button = form.querySelector('button[type=submit]'); button.disabled = true; statusBox.textContent = 'Отправляем отзыв…'; try {
-    const r = await fetch(REVIEWS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+} const f = new FormData(form); const file = f.get('photo'); if (file instanceof File && file.size > 5 * 1024 * 1024) {
+    statusBox.textContent = 'Фотография должна быть не больше 5 МБ.';
+    return;
+} const button = form.querySelector('button[type=submit]'); button.disabled = true; statusBox.textContent = 'Отправляем отзыв…'; try {
+    const r = await fetch(REVIEWS_API, { method: 'POST', body: f });
     const data = await r.json();
-    if (!r.ok)
-        throw new Error(data.error || 'Ошибка отправки');
+    if (!r.ok) throw new Error(data.error || 'Ошибка отправки');
     form.reset();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    photoPreview.innerHTML = '';
     chosenRating = 5;
+    document.querySelector('[name=rating]').value = '5';
     paintStars();
     statusBox.textContent = 'Спасибо! Отзыв отправлен на модерацию. Он появится на сайте после одобрения.';
 }

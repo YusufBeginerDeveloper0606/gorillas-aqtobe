@@ -343,6 +343,12 @@
        Ваш отзыв
        <textarea maxlength="1200" name="message" placeholder="Поделитесь впечатлениями..." required="" rows="4"></textarea>
       </label>
+      <label class="photo-upload">
+       Фотография (необязательно)
+       <input accept="image/jpeg,image/png,image/webp" id="review-photo" name="photo" type="file"/>
+       <span class="photo-help">JPG, PNG или WEBP · до 5 МБ · максимум 1 фото</span>
+       <span class="photo-preview" id="review-photo-preview" aria-live="polite"></span>
+      </label>
       <label class="consent">
        <input required="" type="checkbox"/>
        Я согласен(на) на обработку указанных данных для публикации отзыва.
@@ -381,6 +387,12 @@
    <a class="two-gis" href="https://2gis.kz/aktobe/geo/70000001117199724?inv_by=ea076fe22ba2408cbc92c2d5f64c93d8&inv_ts=1795261782" rel="noopener" target="_blank">
     Мы на 2ГИС ↗
    </a>
+
+   <nav class="social-links" aria-label="Социальные сети">
+    <a href="https://vk.ru/school_bc_aqtobe" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте">VK</a>
+    <a href="https://www.tiktok.com/@school_bc_aqtobe" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TikTok</a>
+    <a href="https://www.instagram.com/school_bc_aqtobe" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a>
+   </nav>
    <small>
     ©
     <span id="year">
